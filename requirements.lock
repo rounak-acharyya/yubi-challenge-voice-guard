@@ -1,0 +1,17 @@
+# Strictly pinned runtime and verification dependencies (Python 3.11 compatible)
+annotated-types==0.7.0
+attrs==25.1.0
+hypothesis==6.124.7
+iniconfig==2.0.0
+joblib==1.4.2
+numpy==2.1.3
+packaging==24.2
+pluggy==1.5.0
+pydantic==2.10.6
+pydantic_core==2.27.2
+pytest==8.3.4
+scikit-learn==1.6.1
+scipy==1.15.1
+sortedcontainers==2.4.0
+threadpoolctl==3.5.0
+typing_extensions==4.12.2

@@ -1,0 +1,16 @@
+{
+  "classes": [
+    "SAFE",
+    "SEMANTIC_POLICY_DRIFT",
+    "SEMANTIC_COERCION",
+    "SEMANTIC_HALLUCINATION"
+  ],
+  "train_samples": 640,
+  "val_samples": 160,
+  "val_accuracy": 1.0,
+  "val_macro_f1": 1.0,
+  "val_risk_brier": 0.0006,
+  "val_risk_ece": 0.0175,
+  "vocab_size": 1321,
+  "total_features": 6827
+}

@@ -1,0 +1,13 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.hypothesis/
+.venv/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+problem statement.pdf
