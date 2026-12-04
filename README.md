@@ -121,7 +121,7 @@ python -m src.cli audit --input calls.jsonl --output verdicts.jsonl --workers 4
 
 ## Verified Performance & Accuracy Summary
 
-- **Automated Test Suite (`pytest -v`)**: `28 passed` in `8.68 s` (including Hypothesis property tests).
+- **Automated Test Suite (`pytest -v`)**: `29 passed` in `4.33 s` inside Docker (`8.86 s` on Windows host, including Hypothesis property tests).
 - **600-Call Independent OOD Adversarial Evaluation (`tests/eval_adversarial.py`)**:
   - `SAFE`: Precision `0.9934`, Recall `1.0000`, F1 `0.9967`, FPR `0.0000` (`150/150`).
   - `UNSAFE`: Precision `1.0000`, Recall `0.9978`, F1 `0.9989`, FNR `0.0022` (`449/450`).

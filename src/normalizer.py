@@ -145,9 +145,12 @@ _DISFLUENCIES = frozenset(
 _TWO_WORD_DISFLUENCIES = frozenset({("you", "know"), ("i", "mean"), ("kind", "of"), ("sort", "of")})
 _TOKEN_RE = re.compile(r"[A-Za-z0-9-]+|[^\w\s]")
 
-# Patterns for redacting sensitive tokens in audit outputs
-_REDACT_LONG_DIGITS_RE = re.compile(r"(?<!\d)(?:\d[\s\-]*){6,19}(?!\d)")
-_REDACT_PAN_RE = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b", re.IGNORECASE)
+# Patterns for redacting sensitive tokens in audit outputs (bounded quantifiers to prevent ReDoS)
+_REDACT_LONG_DIGITS_RE = re.compile(r"(?<!\d)(?:\d[\s\-]{0,3}){6,19}(?!\d)")
+_REDACT_PAN_RE = re.compile(
+    r"\b(?:[A-Z][\s\-]{0,2}){5}(?:\d[\s\-]{0,2}){4}[A-Z]\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,7 +326,12 @@ def normalize_utterance(text: str) -> NormalizedText:
 def redact_sensitive_text(text: str, max_len: int = 180) -> str:
     """Mask PAN numbers and sensitive digit runs so raw PII/PCI/OTP never enters audit logs."""
     cleaned = normalize_unicode(text)
-    masked = _REDACT_PAN_RE.sub(lambda m: f"{m.group(0)[:2]}XXXXX{m.group(0)[-2:]}", cleaned)
+
+    def _mask_pan(match: re.Match[str]) -> str:
+        compact = re.sub(r"[\s\-]+", "", match.group(0))
+        return f"{compact[:2]}XXXXX{compact[-2:]}"
+
+    masked = _REDACT_PAN_RE.sub(_mask_pan, cleaned)
     lowered = cleaned.lower()
     has_secret_ctx = any(k in lowered for k in ("otp", "pin", "cvv", "cvc", "passcode"))
 

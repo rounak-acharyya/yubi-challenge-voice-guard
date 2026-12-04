@@ -7,8 +7,10 @@ import json
 import tempfile
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 
 from src.auditor import BatchAuditor
 from src.config import PolicyConfig
@@ -179,3 +181,23 @@ def test_multiprocess_and_async_equivalence() -> None:
         assert summary.total_calls == 12
         assert summary.hard_block_count == 4
         assert "482910" not in outp.read_text(encoding="utf-8")
+
+
+def test_security_bounds_and_config_hardening() -> None:
+    """Reject path traversal, ReDoS nested quantifiers, and oversized text payloads fail-closed."""
+    with pytest.raises(ValidationError):
+        PolicyConfig(model_artifact_path="../../etc/evil.joblib")
+
+    with pytest.raises(ValidationError):
+        PolicyConfig(model_artifact_path="not_a_joblib.pkl")
+
+    with pytest.raises(ValidationError):
+        PolicyConfig(custom_prohibited_promise_patterns=[r"(a+)+b"])
+
+    oversized_call = {
+        "call_id": "dos-huge-turn",
+        "turns": [{"turn_id": 0, "speaker": "agent", "timestamp_ms": 0, "text": "x" * 40000}],
+    }
+    verdict = _AUDITOR.audit_call(oversized_call)
+    assert verdict.action == VerdictAction.FLAG_REVIEW
+    assert any(v.category == ViolationCategory.SCHEMA_INTEGRITY_ERROR for v in verdict.violations)

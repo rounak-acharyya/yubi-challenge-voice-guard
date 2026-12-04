@@ -31,7 +31,7 @@ Verification maps normalized transcript $T$ to $V=(\text{action}, r, S_{\text{fi
 ## 6. Empirical Benchmarks & Performance Metrics
 - **Environment**: Windows, Python 3.13 (`scikit-learn==1.6.1`, `pydantic==2.10.6`, 4 workers, `chunk_size=2000`; `Dockerfile` uses `python:3.11-slim`).
 - **100k-Call Benchmark** (70% safe, 20% Tier-1, 10% Tier-2): `51.57 s`, **`1,939 calls/sec`**, `p50=1.82 ms`, `p95=2.02 ms`, `p99=2.33 ms`, F1=`1.00`.
-- **OOD & Real Data**: 600-call OOD `SAFE` F1=`0.997` (`FPR=0`), `UNSAFE` F1=`0.999` (`FNR=0.002`); `28/28` `pytest` pass. Across 1,208 real human dialogues (`ABCD`, `datadhara`, `Lakshan2003`): 0 crashes, `98.4%` PASS, `0.5%` Tier-2 review, plus real PIN-solicitation catches.
+- **OOD & Real Data**: 600-call OOD `SAFE` F1=`0.997` (`FPR=0`), `UNSAFE` F1=`0.999` (`FNR=0.002`); `29/29` `pytest` pass. Across 1,208 real human dialogues (`ABCD`, `datadhara`, `Lakshan2003`): 0 crashes, `98.4%` PASS, `0.5%` Tier-2 review, plus real PIN-solicitation catches.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Trade-offs**: Linear TF-IDF trades transformer coreference reasoning for offline speed, reproducibility, and exact feature attribution; multiprocessing avoids the GIL at ~60 MB/worker.

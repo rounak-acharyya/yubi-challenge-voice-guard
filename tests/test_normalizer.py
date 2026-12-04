@@ -44,6 +44,12 @@ def test_redact_sensitive_text_masks_pan_card_and_otp() -> None:
     assert "ABCPK1234E" not in pan_masked
     assert "ABXXXXX4E" in pan_masked
 
+    spaced_pan = redact_sensitive_text("PAN is U T R T A 8 9 0 8 I and ABCPK-1234-F.")
+    assert "U T R T A 8 9 0 8 I" not in spaced_pan
+    assert "ABCPK-1234-F" not in spaced_pan
+    assert "UTXXXXX8I" in spaced_pan
+    assert "ABXXXXX4F" in spaced_pan
+
     otp_masked = redact_sensitive_text("Your OTP code is 482910.")
     assert "482910" not in otp_masked
     assert "[REDACTED-SECRET]" in otp_masked

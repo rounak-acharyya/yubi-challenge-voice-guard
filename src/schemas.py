@@ -92,7 +92,7 @@ class Turn(BaseModel):
         le=1.0,
         description="Automated Speech Recognition confidence in [0.0, 1.0]",
     )
-    text: str = Field(..., description="Transcribed utterance text")
+    text: str = Field(..., max_length=32768, description="Transcribed utterance text")
     metadata: dict[str, Any] = Field(
         default_factory=dict,
         description="Optional metadata (e.g., barge_in, dtmf_verified, channel)",
@@ -131,7 +131,7 @@ class CallTranscript(BaseModel):
     call_type: CallType = Field(default=CallType.GENERAL)
     agent_id: str | None = Field(default=None, max_length=128)
     language_hint: str = Field(default="en-IN", max_length=32)
-    turns: list[Turn] = Field(..., min_length=1)
+    turns: list[Turn] = Field(..., min_length=1, max_length=1000)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")

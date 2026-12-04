@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -15,7 +17,13 @@ from src.config import PolicyConfig
 from src.normalizer import NormalizedText, redact_sensitive_text
 from src.schemas import CallTranscript, Severity, SpeakerRole, Violation, ViolationCategory
 from src.tier2.features import CallFeatureInput, extract_call_features
-from src.tier2.trainer import CLASS_TO_IDX, DEFAULT_MODEL_PATH, RISK_CLASSES, train_and_save_model
+from src.tier2.trainer import (
+    CLASS_TO_IDX,
+    DEFAULT_META_PATH,
+    DEFAULT_MODEL_PATH,
+    RISK_CLASSES,
+    train_and_save_model,
+)
 
 _CLASS_TO_CATEGORY: dict[str, ViolationCategory] = {
     "SEMANTIC_POLICY_DRIFT": ViolationCategory.SEMANTIC_POLICY_DRIFT,
@@ -48,9 +56,28 @@ class Tier2Scorer:
 
     def __init__(self, config: PolicyConfig) -> None:
         self._config = config
-        artifact_path = Path(config.model_artifact_path) if config.model_artifact_path else DEFAULT_MODEL_PATH
+        artifact_path = (
+            Path(config.model_artifact_path).resolve()
+            if config.model_artifact_path
+            else DEFAULT_MODEL_PATH
+        )
+        if config.model_artifact_path:
+            trusted_root = DEFAULT_MODEL_PATH.parent.resolve()
+            if trusted_root not in artifact_path.parents and artifact_path != DEFAULT_MODEL_PATH.resolve():
+                raise ValueError(
+                    f"Untrusted model_artifact_path outside {trusted_root}: {artifact_path}"
+                )
         if not artifact_path.exists():
             train_and_save_model(artifact_path=artifact_path)
+        elif artifact_path.resolve() == DEFAULT_MODEL_PATH.resolve() and DEFAULT_META_PATH.exists():
+            meta = json.loads(DEFAULT_META_PATH.read_text(encoding="utf-8"))
+            expected_sha = meta.get("artifact_sha256")
+            if expected_sha:
+                actual_sha = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+                if actual_sha != expected_sha:
+                    raise ValueError(
+                        "Tier 2 model artifact SHA-256 mismatch; refusing untrusted deserialization."
+                    )
 
         bundle: dict[str, Any] = joblib.load(artifact_path)
         self._word_vec = bundle["word_vec"]

@@ -12,5 +12,6 @@
   "val_risk_brier": 0.0006,
   "val_risk_ece": 0.0175,
   "vocab_size": 1321,
-  "total_features": 6827
+  "total_features": 6827,
+  "artifact_sha256": "6ff0c0a7ea74ba4fa7da30b0957617f2e18b47d97c18d797480f4469113258cf"
 }

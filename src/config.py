@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from src.schemas import CallType
+
+_NESTED_QUANTIFIER_RE = re.compile(r"\([^)]*[+*][^)]*\)[+*?{]")
 
 
 class PolicyConfig(BaseModel):
@@ -47,9 +50,39 @@ class PolicyConfig(BaseModel):
 
     # Domain extensibility (allows adding/overriding custom patterns without code edits)
     authorized_waiver_call_types: set[CallType] = Field(default_factory=set)
-    custom_disclosure_patterns: list[str] = Field(default_factory=list)
-    custom_prohibited_promise_patterns: list[str] = Field(default_factory=list)
-    custom_harassment_patterns: list[str] = Field(default_factory=list)
+    custom_disclosure_patterns: list[str] = Field(default_factory=list, max_length=32)
+    custom_prohibited_promise_patterns: list[str] = Field(default_factory=list, max_length=32)
+    custom_harassment_patterns: list[str] = Field(default_factory=list, max_length=32)
+
+    @field_validator(
+        "custom_disclosure_patterns",
+        "custom_prohibited_promise_patterns",
+        "custom_harassment_patterns",
+    )
+    @classmethod
+    def _validate_safe_regex_list(cls, patterns: list[str]) -> list[str]:
+        for pat in patterns:
+            if not pat or len(pat) > 256:
+                raise ValueError("Custom regex pattern must be 1..256 characters")
+            if _NESTED_QUANTIFIER_RE.search(pat):
+                raise ValueError("Rejected potentially catastrophic nested-quantifier regex")
+            try:
+                re.compile(pat, re.IGNORECASE)
+            except re.error as exc:
+                raise ValueError(f"Invalid regex pattern '{pat}': {exc}") from exc
+        return patterns
+
+    @field_validator("model_artifact_path")
+    @classmethod
+    def _validate_model_artifact_path(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        p = Path(value)
+        if ".." in p.parts:
+            raise ValueError("Path traversal ('..') is not permitted in model_artifact_path")
+        if p.suffix != ".joblib":
+            raise ValueError("model_artifact_path must reference a .joblib file")
+        return value
 
     @model_validator(mode="after")
     def _validate_threshold_ordering(self) -> PolicyConfig:

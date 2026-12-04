@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -363,6 +364,8 @@ def train_and_save_model(
         "metrics": metrics,
     }
     joblib.dump(bundle, artifact_path, compress=3)
+    artifact_sha256 = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+    metrics["artifact_sha256"] = artifact_sha256
     meta_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return metrics
 
