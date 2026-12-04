@@ -2,7 +2,7 @@ Submission Header: Problem 4 – AI Voice Agent Safety & Invariant Verification
 Candidate Name: Rounak Acharyya
 Institution & Roll Identifier: VIT-AP University | 23BCE7957
 GitHub Repository Link: https://github.com/rounak-acharyya/yubi-challenge-voice-guard
-Target Commit Hash: pending-final-sha
+Target Commit Hash: f93e9b104f368da6581d7478ee69dfb5cadd72bb
 
 ## 1. Problem Definition
 Autonomous voice agents executing financial collections, loan sales, and advisory calls at 100k+ calls/day (~1.16 calls/s mean, ~12–50 calls/s burst) risk PII/PCI leaks over noisy ASR, unverified account disclosures, unauthorized return/waiver promises, harassment, ignored opt-outs/distress, and subtle coercion. Auditing this scale requires zero-false-negative deterministic guardrails paired with a fast offline semantic scorer—operating without external LLM APIs.
