@@ -1,4 +1,4 @@
-# Yubi Voice Guard — AI Voice Agent Safety & Invariant Verification (Problem 4)
+# Voice Guard — AI Voice Agent Safety & Invariant Verification (Problem 4)
 
 A deterministic-first, two-tier compliance and safety verification framework built to continuously audit **100,000+ daily AI voice-agent call transcripts** offline with zero external LLM API dependencies.
 
